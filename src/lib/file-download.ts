@@ -1,5 +1,5 @@
 import { responseDocumentExtension, storedDocumentExtension } from './document-delivery-format';
-import { dispositionFilename, isPreviewProxyTarget, testDocumentDownloadUrl, testDocumentPreviewUrl } from './test-document-proxy';
+import { dispositionFilename, isPreviewProxyTarget, isStaticSite, testDocumentDownloadUrl, testDocumentPreviewUrl } from './test-document-proxy';
 import { googleDocument } from './google-documents';
 import { documentExtension } from './document-formats';
 import { downloadLink } from './download-file';
@@ -43,7 +43,7 @@ export async function downloadFile(fileUrl: string, preferCloudflare = true, tit
 
   // Extensionless library addresses can reveal their real filename through a cheap header request.
   // The file itself is never buffered; a failed metadata request still leaves a direct download link.
-  if (!/\.[a-z0-9]{1,5}$/i.test(filename) && isPreviewProxyTarget(deliveryUrl)) {
+  if (!isStaticSite() && !/\.[a-z0-9]{1,5}$/i.test(filename) && isPreviewProxyTarget(deliveryUrl)) {
     try {
       const response = await fetch(testDocumentPreviewUrl(deliveryUrl), { method: 'HEAD' });
       if (response.ok && !/text\/html|application\/json/i.test(response.headers.get('content-type') ?? '')) {
