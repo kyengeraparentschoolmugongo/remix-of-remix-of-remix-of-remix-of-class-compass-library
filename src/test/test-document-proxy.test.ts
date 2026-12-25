@@ -139,7 +139,7 @@ describe('named download address', () => {
   });
   it.each([asbatFile, 'https://pub-4ab2914c29a241a28534647438d7d180.r2.dev/docs/f48b79b35e9f922632ca.pdf'])('hands out the file address itself on the static site: %s', source => {
     vi.stubEnv('VITE_PUBLIC_SITE_URL', 'https://fresh-teacher.github.io');
-    try { expect(testDocumentDownloadUrl(source, 'P7 SST.pdf')).toBe(source); }
+    try { expect(testDocumentDownloadUrl(source, 'P7 SST.pdf')).toBe(source); expect(testDocumentPreviewUrl(source)).toBe(source); }
     finally { vi.unstubAllEnvs(); }
   });
   it('leaves files that already have their own address alone', () => {

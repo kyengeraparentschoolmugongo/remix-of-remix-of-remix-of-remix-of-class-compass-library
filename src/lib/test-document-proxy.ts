@@ -36,7 +36,7 @@ export function isStaticSite() {
 
 /** Same-origin file access; original-file links and shares keep the source address. */
 export function testDocumentPreviewUrl(url: string) {
-  return isPreviewProxyTarget(url) ? `${PREVIEW_PROXY_PATH}?url=${encodeURIComponent(url)}` : url;
+  return !isStaticSite() && isPreviewProxyTarget(url) ? `${PREVIEW_PROXY_PATH}?url=${encodeURIComponent(url)}` : url;
 }
 
 /**
