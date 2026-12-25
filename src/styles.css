@@ -575,6 +575,10 @@
   --catalog-active: oklch(0.95 0.025 245);
   --catalog-highlight: oklch(0.94 0.12 95);
   --catalog-share: oklch(0.46 0.13 150);
+  --download-processing: #b45309;
+  --download-started: #15803d;
+  --download-failed: #b91c1c;
+  --download-status-text: #ffffff;
 }
 .dark {
   --catalog-border: oklch(0.4 0.01 250);
@@ -850,6 +854,10 @@ a, button, [role="button"], summary, label { touch-action: manipulation; -webkit
 .document-overview .dg-action, .document-overview .document-original { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:10px 18px; border-radius:999px; font-size:15px; font-weight:600; line-height:1.2; border:1px solid var(--catalog-border); background:var(--card); color:var(--foreground); box-shadow:0 1px 3px rgb(0 0 0 / .08); text-decoration:none; margin:0; transition:transform .15s, box-shadow .15s, background .15s; }
 .document-overview .dg-action svg, .document-overview .document-original svg { width:18px !important; height:18px !important; }
 .document-overview .dg-download { background:var(--catalog-link); border-color:var(--catalog-link); color:var(--catalog-on-link); }
+.dg-download[data-download-state="loading"] { --download-state-color:var(--download-processing); }
+.dg-download[data-download-state="done"] { --download-state-color:var(--download-started); }
+.dg-download[data-download-state="error"] { --download-state-color:var(--download-failed); }
+.dg-download[data-download-state]:not([data-download-state="idle"]) { background:var(--download-state-color); border-color:var(--download-state-color); color:var(--download-status-text); opacity:1; }
 .document-overview .dg-share { color:var(--catalog-share); }
 .document-overview .document-original { color:var(--catalog-link); }
 .document-overview .dg-action:hover, .document-overview .document-original:hover { transform:translateY(-1px); box-shadow:0 4px 12px rgb(0 0 0 / .14); }
