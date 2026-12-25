@@ -1,5 +1,11 @@
 # Repository import (Fresh-Teacher/fresh-teacher.github.io)
 
+# Document viewer loading
+
+- [ ] Keep one loading indicator and cancel pending pop-up startup on Back or Close.
+- [ ] Show slow-file options after 20 seconds without declaring a large PDF missing; handle actual errors.
+- [ ] Verify pop-up and embedded reader loading, cancellation, and failure tests and browser checks.
+
 # Official MacVG game covers
 
 - [x] Verify all 450 official cover URLs return real images.

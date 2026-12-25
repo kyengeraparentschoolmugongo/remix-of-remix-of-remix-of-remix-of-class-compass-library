@@ -2,7 +2,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ print: vi.fn().mockResolvedValue({ url: '/test.pdf', dialogRequested: true }), flipBook: vi.fn(), trigger: vi.fn() }));
 vi.mock('@/lib/document-print', () => ({ printPdf: mocks.print, openPrintPdf: vi.fn() }));
 vi.mock('@/lib/cloudflare-documents', () => ({ resolveDocumentUrl: vi.fn(async url => url) }));
-vi.mock('@/lib/viewer-loading', () => ({ hideViewerLoading: vi.fn(), hideViewerLoadingWhenReady: vi.fn() }));
+vi.mock('@/lib/viewer-loading', () => ({ configureViewerLoading: vi.fn(), failViewerLoading: vi.fn(), hideViewerLoadingWhenReady: vi.fn(), setViewerCancellation: vi.fn(), viewerWasCancelled: () => false }));
 vi.mock('sonner', () => ({ toast: { info: vi.fn(), error: vi.fn() } }));
 import { openResourceViewer } from '@/lib/resource-viewer';
 afterEach(() => { vi.restoreAllMocks(); document.body.replaceChildren(); });
@@ -15,6 +15,7 @@ it('disables the submenu and sends the flipbook print click to the native PDF fl
     return result;
   });
   const element = document.createElement('button');
+  document.body.append(element);
   await openResourceViewer(element, { title: 'Test PDF', pdfUrl: 'https://example.com/test.pdf', description: '', price: '' });
   expect(mocks.flipBook).toHaveBeenCalledWith(expect.objectContaining({ printMenu: false, btnPrint: { enabled: true, title: 'Print PDF' } }));
   const print = document.createElement('button');
