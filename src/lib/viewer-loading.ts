@@ -18,14 +18,16 @@ export function setViewerCancellation(cancel: () => void) {
   if (cancelled) cancel();
 }
 export function configureViewerLoading(url: string) { source = url; }
-function cancelViewer() {
+export function cancelViewerLoading() {
   cancelled = true;
-  cancelEngine?.();
+  const cancel = cancelEngine;
+  cancelEngine = undefined;
+  cancel?.();
   hideViewerLoading();
 }
-function navigation() { if (location.pathname + location.search !== originPath) cancelViewer(); }
-function back() { cancelViewer(); }
-function key(event: KeyboardEvent) { if (event.key === 'Escape') cancelViewer(); }
+function navigation() { if (location.pathname + location.search !== originPath) cancelViewerLoading(); }
+function back() { cancelViewerLoading(); }
+function key(event: KeyboardEvent) { if (event.key === 'Escape') cancelViewerLoading(); }
 function notice(error: boolean) {
   if (!overlay) return;
   if (!error && failed) return;
@@ -50,28 +52,31 @@ export function showViewerLoading() {
   overlay.className = 'viewer-loading-overlay';
   overlay.innerHTML = `<div class="logo-loader" role="status" aria-label="Opening document…"><span class="logo-loader-ring" aria-hidden="true"></span><img class="logo-loader-image" src="${logo.url}" alt="" aria-hidden="true"></div><p class="pdf-loading-text" aria-hidden="true">PDF Loading</p>`;
   document.body.appendChild(overlay);
-  const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Close'; close.onclick = event => { event.preventDefault(); event.stopImmediatePropagation(); cancelViewer(); }; overlay.append(close);
+  const close = document.createElement('button'); close.type = 'button'; close.textContent = 'Close'; close.onclick = event => { event.preventDefault(); event.stopImmediatePropagation(); cancelViewerLoading(); }; overlay.append(close);
   window.addEventListener('popstate', back);
   window.addEventListener('pagehide', back);
   window.addEventListener('keydown', key);
   safety = window.setTimeout(() => notice(false), 20_000);
-  poll = window.setInterval(() => { navigation(); if (watching && !failed && readerIsReady(document)) hideViewerLoading(); }, 250);
+  poll = window.setInterval(() => { navigation(); if (overlay && watching && !failed && readerIsReady(document)) hideViewerLoading(true); }, 250);
 }
 
-export function hideViewerLoading() {
-  if (poll) window.clearInterval(poll);
+export function hideViewerLoading(keepCancellation = false) {
+  if (poll && !keepCancellation) window.clearInterval(poll);
   if (safety) window.clearTimeout(safety);
-  poll = safety = undefined;
+  if (!keepCancellation) poll = undefined;
+  safety = undefined;
   overlay?.remove();
   overlay = undefined;
   document.documentElement.classList.remove('viewer-opening');
-  window.removeEventListener('popstate', back);
-  window.removeEventListener('pagehide', back);
-  window.removeEventListener('keydown', key);
+  if (!keepCancellation) {
+    window.removeEventListener('popstate', back);
+    window.removeEventListener('pagehide', back);
+    window.removeEventListener('keydown', key);
+  }
 }
 
 // Hand off to the plugin's native preloader, not a second PDF rendering timer.
 export function hideViewerLoadingWhenReady() {
   watching = true;
-  if (!failed && readerIsReady(document)) hideViewerLoading();
+  if (!failed && readerIsReady(document)) hideViewerLoading(true);
 }
